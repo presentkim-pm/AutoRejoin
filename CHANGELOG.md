@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-01)
 
 ### ✨ Features
 - `config.yml` with `address`, `port` and `message`. Set `address` to the domain or proxy address that players use to
