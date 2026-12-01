@@ -1,0 +1,11 @@
+# The address players are transferred back to when the server stops.
+# Set it to the domain or proxy address that players use to join.
+# Leave it empty to use the public IP of this machine (looked up when the server starts);
+# players connected through localhost are then transferred back to localhost.
+address: ""
+
+# [int] The port players are transferred back to. 0 uses the server port.
+port: 0
+
+# The message shown to players while they are transferred. Empty uses the default transfer message.
+message: "§cServer is restarting, please wait..."

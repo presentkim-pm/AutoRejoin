@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### ✨ Features
+- `config.yml` with `address`, `port` and `message`. Set `address` to the domain or proxy address that players use to
+  join; the automatically found public IP sent players to the wrong place behind a domain or a proxy.
+
+### 🔄 Changes
+- The plugin data folder is kept for `config.yml`, so
+  [presentkim/remove-plugin-data-folder](https://packagist.org/packages/presentkim/remove-plugin-data-folder) is no
+  longer bundled.
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the

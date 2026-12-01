@@ -24,18 +24,19 @@
  */
 
 declare(strict_types=1);
-
 namespace kim\present\autorejoin;
 
-use kim\present\removeplugindatafolder\PluginDataFolderEraser;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Internet;
 
 final class Main extends PluginBase{
     private const string LOCALHOST = "127.0.0.1";
 
+    private PluginConfig $pluginConfig;
+
     protected function onLoad() : void{
-        PluginDataFolderEraser::erase($this);
+        $this->saveDefaultConfig();
+        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
     }
 
     protected function onDisable() : void{
@@ -51,10 +52,11 @@ final class Main extends PluginBase{
             return;
         }
 
-        $publicIp = Internet::getIP();
-        $port = $server->getPort();
+        $config = $this->pluginConfig;
+        $publicIp = $config->address === "" ? Internet::getIP() : false;
+        $port = $config->port === 0 ? $server->getPort() : $config->port;
         foreach($players as $player){
-            $address = self::resolveAddress($player->getNetworkSession()->getIp(), $publicIp);
+            $address = self::resolveAddress($player->getNetworkSession()->getIp(), $config->address, $publicIp);
             if($address === null){
                 continue;
             }
@@ -62,21 +64,26 @@ final class Main extends PluginBase{
             $player->transfer(
                 address: $address,
                 port: $port,
-                message: "§cServer is stopped, please wait..."
+                message: $config->message === "" ? null : $config->message
             );
         }
     }
 
     /**
      * Returns the address that a player should be transferred to : this server's address as the player sees it.
-     * A player connected through localhost goes back to localhost, the others to the public IP of this machine.
+     * The configured address is used for everyone. Without it, a player connected through localhost goes back to
+     * localhost, the others to the public IP of this machine.
      *
      * @param string       $playerIp the address the player is connected from
-     * @param string|false $publicIp the public IP of this machine, {@link Internet::getIP()} returns false when it is unknown
+     * @param string       $address  the configured address, an empty string if it is not set
+     * @param string|false $publicIp the public IP of this machine, false when it is unknown
      *
      * @return string|null null if there is no address to transfer the player to
      */
-    public static function resolveAddress(string $playerIp, string|false $publicIp) : ?string{
+    public static function resolveAddress(string $playerIp, string $address, string|false $publicIp) : ?string{
+        if($address !== ""){
+            return $address;
+        }
         if($playerIp === self::LOCALHOST){
             return self::LOCALHOST;
         }
