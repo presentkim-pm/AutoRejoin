@@ -28,10 +28,28 @@
 When the server is stopped or restarted, players are normally kicked back to the main menu and have to join again by hand.
 This plugin transfers every online player to this server's own address while it shuts down, so their client reconnects as soon as the server is back.
 
-- Players connected through `127.0.0.1` are transferred back to `127.0.0.1`; the others to the public IP of the machine.
-- The public IP is looked up (and cached) with PocketMine-MP's `Internet::getIP()`; when it is unknown (no internet access) only the localhost players are transferred.
-- Players see `Server is stopped, please wait...` while being transferred.
-- No commands, permissions or configuration.
+- Players are transferred to the `address` in `config.yml`. Set it to the domain or proxy address players use to join.
+- Without an `address`, players connected through `127.0.0.1` are transferred back to `127.0.0.1` and the others to
+  the public IP of the machine. The public IP is looked up in the background when the server starts; when it is unknown
+  (no internet access), only the localhost players are transferred.
+- [HotPluginReload](https://github.com/presentkim-pm/HotPluginReload) relies on this plugin to bring players back after
+  it restarts the server.
+- No commands or permissions.
+
+---
+
+### Configuration
+
+`plugin_data/AutoRejoin/config.yml`
+
+```yaml
+# The address players are transferred back to. Empty uses the public IP of this machine.
+address: ""
+# [int] The port players are transferred back to. 0 uses the server port.
+port: 0
+# The message shown to players while they are transferred. Empty uses the default transfer message.
+message: "§cServer is restarting, please wait..."
+```
 
 ---
 
