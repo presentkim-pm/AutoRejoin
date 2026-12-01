@@ -22,3 +22,7 @@ if(!extension_loaded('encoding')){
 if(!extension_loaded('morton')){
     require __DIR__ . '/polyfill/morton.php';
 }
+if(!extension_loaded('pmmpthread')){
+    // Test-only stand-in for the ext-pmmpthread base classes, see the file for its limits
+    require __DIR__ . '/polyfill/pmmpthread.php';
+}

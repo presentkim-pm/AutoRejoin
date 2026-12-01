@@ -10,6 +10,8 @@
 - The plugin data folder is kept for `config.yml`, so
   [presentkim/remove-plugin-data-folder](https://packagist.org/packages/presentkim/remove-plugin-data-folder) is no
   longer bundled.
+- The public IP is looked up in the background when the server starts instead of while it shuts down, so the
+  shutdown does not wait for it.
 
 ## 2.0.0 (2026-11-27)
 

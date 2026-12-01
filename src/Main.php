@@ -34,9 +34,24 @@ final class Main extends PluginBase{
 
     private PluginConfig $pluginConfig;
 
+    /** The public IP of this machine, null until it is looked up and false when it is unknown */
+    private string|false|null $publicIp = null;
+
     protected function onLoad() : void{
         $this->saveDefaultConfig();
         $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
+    }
+
+    protected function onEnable() : void{
+        if($this->pluginConfig->address === ""){
+            // Look it up now, the server is already shutting down when it is needed
+            $this->getServer()->getAsyncPool()->submitTask(new PublicIpLookupTask(function(string|false $ip) : void{
+                $this->publicIp ??= $ip;
+                if($ip === false){
+                    $this->getLogger()->warning("Could not find the public IP, set address in config.yml");
+                }
+            }));
+        }
     }
 
     protected function onDisable() : void{
@@ -53,10 +68,13 @@ final class Main extends PluginBase{
         }
 
         $config = $this->pluginConfig;
-        $publicIp = $config->address === "" ? Internet::getIP() : false;
+        if($config->address === ""){
+            // The lookup has not finished yet, wait for it here as a last resort
+            $this->publicIp ??= Internet::getIP();
+        }
         $port = $config->port === 0 ? $server->getPort() : $config->port;
         foreach($players as $player){
-            $address = self::resolveAddress($player->getNetworkSession()->getIp(), $config->address, $publicIp);
+            $address = self::resolveAddress($player->getNetworkSession()->getIp(), $config->address, $this->publicIp ?? false);
             if($address === null){
                 continue;
             }
