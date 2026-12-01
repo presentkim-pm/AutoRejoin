@@ -31,8 +31,6 @@ use kim\present\removeplugindatafolder\PluginDataFolderEraser;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Internet;
 
-use function count;
-
 final class Main extends PluginBase{
 	private const string LOCALHOST = "127.0.0.1";
 
