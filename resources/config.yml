@@ -7,5 +7,10 @@ address: ""
 # [int] The port players are transferred back to. 0 uses the server port.
 port: 0
 
-# The message shown to players while they are transferred. Empty uses the default transfer message.
-message: "§cServer is restarting, please wait..."
+# The title shown to players right before they are transferred. Empty uses the messages translated into each player's
+# language (resources/locale), a custom text is shown as it is.
+message: ""
+
+# [float: seconds] How long the server waits, with the title on the players' screens, before it transfers them.
+# 0 transfers at once (the title is then gone before the client can show it). The maximum is 10.
+notice-seconds: 2

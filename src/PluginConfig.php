@@ -29,14 +29,24 @@ namespace kim\present\autorejoin;
 use pocketmine\utils\Config;
 
 final readonly class PluginConfig{
+    /** The message that config.yml had by default before the messages were translated, it is not a custom message */
+    public const string LEGACY_DEFAULT_MESSAGE = "§cServer is restarting, please wait...";
+
+    /** The longest pause before the transfer, in seconds */
+    public const float MAX_NOTICE_SECONDS = 10.0;
 
     private function __construct(
         /** The address players are transferred to, an empty string to use the public IP of this machine */
         public string $address,
         /** The port players are transferred to, 0 to use the server port */
         public int $port,
-        /** The message shown to players while they are transferred */
-        public string $message
+        /**
+         * The message the server owner wrote, an empty string to use the translated messages.
+         * The default message of the older versions counts as not written.
+         */
+        public string $message,
+        /** How long the players see the notice before they are transferred, in seconds (0 to transfer at once) */
+        public float $noticeSeconds
     ){}
 
     public static function fromConfig(Config $config) : self{
@@ -44,10 +54,16 @@ final readonly class PluginConfig{
         if($port < 0 || $port > 65535){
             throw new \InvalidArgumentException("port must be between 0 and 65535, got $port");
         }
+        $message = (string) $config->get("message", "");
+        if($message === self::LEGACY_DEFAULT_MESSAGE){
+            $message = "";
+        }
+        $noticeSeconds = (float) $config->get("notice-seconds", 2);
         return new self(
             address: trim((string) $config->get("address", "")),
             port: $port,
-            message: (string) $config->get("message", "")
+            message: $message,
+            noticeSeconds: max(0.0, min(self::MAX_NOTICE_SECONDS, $noticeSeconds))
         );
     }
 }
