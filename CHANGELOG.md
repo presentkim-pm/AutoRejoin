@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.0 (2026-12-02)
+
+### ✨ Features
+- Players see a title in their own language right before they are transferred: "Server is restarting" and "You will be
+  reconnected automatically in a moment" (`eng` and `kor` in `resources/locale`, through
+  [presentkim/libmultilingual](https://packagist.org/packages/presentkim/libmultilingual) `^2.1`).
+- `notice-seconds` in `config.yml` (2 by default, 0 to turn off): the server waits that long with the title on the
+  screens before it transfers the players. The client leaves the moment it gets the transfer packet, so without the
+  wait the title was never on the screen. The message of the transfer, which is only shown in the server log, is
+  translated too.
+
+### 🔄 Changes
+- `message` in `config.yml` is empty by default, which uses the translated messages. A `message` that you changed is
+  kept: it is shown as the title as it is. The old default (`§cServer is restarting, please wait...`) is treated as
+  not set, so existing configs get the translation. An empty `message` no longer uses the server's default transfer
+  message.
+
 ## 2.1.0 (2026-12-01)
 
 ### ✨ Features
