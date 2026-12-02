@@ -26,10 +26,15 @@
 declare(strict_types=1);
 namespace kim\present\autorejoin;
 
+use kim\present\libmultilingual\traits\MultilingualPluginTrait;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Internet;
+use pocketmine\utils\TextFormat;
 
 final class Main extends PluginBase{
+    use MultilingualPluginTrait;
+
     private const string LOCALHOST = "127.0.0.1";
 
     private PluginConfig $pluginConfig;
@@ -73,18 +78,41 @@ final class Main extends PluginBase{
             $this->publicIp ??= Internet::getIP();
         }
         $port = $config->port === 0 ? $server->getPort() : $config->port;
+
+        /** @var array<int, string> $targets player id => the address to transfer the player to */
+        $targets = [];
         foreach($players as $player){
             $address = self::resolveAddress($player->getNetworkSession()->getIp(), $config->address, $this->publicIp ?? false);
+            if($address !== null){
+                $targets[$player->getId()] = $address;
+                $this->sendNotice($player);
+            }
+        }
+        if(count($targets) > 0 && $config->noticeSeconds > 0.0){
+            // The transfer packet is sent at once and the client leaves the moment it gets it, so without this pause
+            // the notice would never be on the screen. The network thread keeps sending while the server waits.
+            usleep((int) ($config->noticeSeconds * 1000000));
+        }
+
+        foreach($players as $player){
+            $address = $targets[$player->getId()] ?? null;
             if($address === null){
                 continue;
             }
-
-            $player->transfer(
-                address: $address,
-                port: $port,
-                message: $config->message === "" ? null : $config->message
-            );
+            $message = $config->message === "" ? $this->translate("autorejoin.reason", [], $player) : $config->message;
+            $player->transfer(address: $address, port: $port, message: $message);
         }
+    }
+
+    /** Shows the player, in the player's language, that the server restarts and that the player is moved back */
+    private function sendNotice(Player $player) : void{
+        $message = $this->pluginConfig->message;
+        $title = $message === "" ? $this->translate("autorejoin.title", [], $player) : $message;
+        $subtitle = $message === "" ? $this->translate("autorejoin.subtitle", [], $player) : "";
+        $stay = max(20, (int) ceil($this->pluginConfig->noticeSeconds * 20));
+        $player->sendTitle(TextFormat::RED . $title, $subtitle === "" ? "" : TextFormat::GRAY . $subtitle, 5, $stay, 0);
+        // Send it now, the network is not ticked while the server is shutting down
+        $player->getNetworkSession()->tick();
     }
 
     /**
